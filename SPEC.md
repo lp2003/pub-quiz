@@ -71,7 +71,7 @@ Lucas and friends, at the pub or at home, playing on one iPhone. Either a quizma
 None yet. Lucas will give feedback on layout and questions after the first build has been tested.
 
 ## Unknowns
-**Ask Lucas about:** feedback on layout and questions after testing; setting up free hosting (needed in stage 6 to install on the iPhone); creating an Anthropic API key and spend limit (needed before Claude refills can be tested for real).
+**Ask Lucas about:** feedback on layout and questions after testing on his iPhone; creating an Anthropic API key and spend limit (needed before Claude refills can be tested for real).
 **Decide myself:** visual design, the exact refresh threshold, how the API is filtered and mapped to categories, and the round-summary layout.
 
 ## Assumptions
@@ -86,7 +86,7 @@ None yet. Lucas will give feedback on layout and questions after the first build
 - A question's id comes from its category and wording, so rewording a question makes it count as never asked.
 - Open Trivia DB as the online source. Its questions are mostly written as multiple choice, so the filtering will drop a fair share of them.
 - Look: dark "pub" theme (deep green, cream text, brass accents), built portrait-first for iPhone.
-- Hosting on GitHub Pages, unless Lucas prefers another free host.
+- Hosting on GitHub Pages in a public repo, approved by Lucas on 2026-11-27. Commits use his GitHub noreply address, not his personal email.
 
 ## Build plan
 1. **Thinnest working game:** Quizmaster mode with one category of 20 hard-coded questions, Reveal, Correct/Wrong, and a scoreboard for two teams. _Built as a web app, 2026-11-27._
@@ -96,4 +96,17 @@ None yet. Lucas will give feedback on layout and questions after the first build
 5. **Refresh:** when a category reaches 80% asked, Claude writes new questions (with Open Trivia DB as a fallback), plus source links, Flag, and Settings. _Built 2026-11-27._
    - **Tested:** the Claude path against fake API responses (continuing a long web-search turn, asking Claude once more when it finishes without saving, a bad key, a refusal), plus real Open Trivia DB refills.
    - **Not yet tested:** a real Claude call, which needs Lucas's API key.
-6. **Install on iPhone:** offline support (service worker + manifest), Home Screen icon, hosting at a free link, and a layout pass.
+6. **Install on iPhone:** offline support (service worker + manifest), Home Screen icon, hosting at a free link, and a layout pass. _Built 2026-11-27._
+   - **Live at:** https://lp2003.github.io/pub-quiz/ (public repo `lp2003/pub-quiz`, served by GitHub Pages from the `gh-pages` branch, which holds only the `web/` folder).
+   - **Offline:** after one online visit, the phone keeps a copy of the app and opens it with no signal. Tested by stopping the server and reloading. Only refills need the internet.
+   - **Layout pass:** fixed long team names making the page wider than the screen, and shrank the question text on short phones (iPhone SE).
+
+## Publishing an update
+1. Change `VERSION` in `web/sw.js` (e.g. `pubquiz-v2`). Otherwise phones keep using the copy they already have.
+2. Commit, then push `main` and republish the app folder:
+   ```
+   git push origin main
+   git subtree split --prefix web -b gh-pages && git push origin gh-pages
+   ```
+   If `gh-pages` already exists locally, delete it first with `git branch -D gh-pages`. Git on this Mac signs in through the GitHub CLI: add `-c credential.helper='!gh auth git-credential'` to each push, or run `gh auth setup-git` once.
+3. Phones pick up the new version in the background and use it from the next time the app is opened.
